@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="03128A99-F0B9-4798-BC3B-01079D9A5BB8" Name="FromAware" Language="1033"
+           Version="0.1.0" Manufacturer="abyssrift"
+           UpgradeCode="72DFDA0F-CE8A-4897-8FB9-9AB428585A8B">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
+             InstallPrivileges="limited" Description="FromAware 0.1.0 Beta 1 for classic Outlook" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of FromAware is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="ARPCONTACT" Value="abyssrift" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/abyssrift/FromAware" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/abyssrift/FromAware/issues" />
+    <Property Id="INSTALLLEVEL" Value="1" />
+    <Property Id="ARPPRODUCTICON" Value="FromAwareIcon" />
+    <Icon Id="FromAwareIcon" SourceFile="$(var.Payload)\FromAware.exe" />
+    <Property Id="NET48">
+      <RegistrySearch Id="Net48Release" Root="HKLM" Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" Name="Release" Type="raw" Win64="yes" />
+    </Property>
+    <Condition Message="FromAware requires .NET Framework 4.8 or later.">Installed OR NET48 &gt;= "#528040"</Condition>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="UserProgramsFolder" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="FromAware">
+            <Component Id="AppFiles" Guid="7CC92F6F-AE2A-4498-9F79-CA00EB44EA42" Win64="yes">
+              <File Id="AppExe" Name="FromAware.exe" Source="$(var.Payload)\FromAware.exe" Checksum="yes" />
+              <File Id="License" Name="LICENSE.txt" Source="$(var.Payload)\LICENSE.txt" />
+              <RegistryValue Root="HKCU" Key="Software\FromAware\Install" Name="App" Value="1" Type="integer" KeyPath="yes" />
+              <RegistryValue Root="HKCU" Key="Software\FromAware" Name="MailboxScanConsent" Value="0" Type="integer" />
+              <RemoveFolder Id="CleanAppFolder" On="uninstall" />
+              <RemoveFolder Id="CleanUserProgramsFolder" Directory="UserProgramsFolder" On="uninstall" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="MenuLink" Guid="7D966126-3587-41D8-94BE-80DD775F8D3C" Win64="yes">
+          <Shortcut Id="MenuShortcut" Name="FromAware" Target="[INSTALLFOLDER]FromAware.exe" WorkingDirectory="INSTALLFOLDER" Description="Manage suggestions for classic Outlook" />
+          <RegistryValue Root="HKCU" Key="Software\FromAware\Install" Name="Menu" Value="1" Type="integer" KeyPath="yes" />
+        </Component>
+      </Directory>
+      <Directory Id="StartupFolder">
+        <Component Id="StartupLink" Guid="D93640E5-F39E-4DB2-9ADD-2BDA9F3F8755" Win64="yes">
+          <Shortcut Id="StartupShortcut" Name="FromAware" Target="[INSTALLFOLDER]FromAware.exe" Arguments="--background" WorkingDirectory="INSTALLFOLDER" Description="Start FromAware in the notification area" />
+          <RegistryValue Root="HKCU" Key="Software\FromAware\Install" Name="Startup" Value="1" Type="integer" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </Directory>
+    <Feature Id="Application" Title="FromAware" Level="1" Absent="disallow" AllowAdvertise="no" Display="expand"
+             Description="Add account-specific recipient suggestions to classic Outlook for this Windows user. Open FromAware from Start to begin.">
+      <ComponentRef Id="AppFiles" />
+      <ComponentRef Id="MenuLink" />
+      <Feature Id="SignIn" Title="Start at sign-in" Level="2" AllowAdvertise="no"
+               Description="Optional. Run FromAware in the notification area when you sign in to Windows.">
+        <ComponentRef Id="StartupLink" />
+      </Feature>
+    </Feature>
+    <UIRef Id="WixUI_FeatureTree" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+  </Product>
+</Wix>
